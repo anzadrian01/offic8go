@@ -1,0 +1,297 @@
+{
+ "version": "2026-12-05-business",
+ "brandGuide": "hub-brand-guide.md",
+ "skills": [
+  {
+   "id": "image",
+   "title": "IMAGE — creation and design",
+   "path": "skills/image/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "video",
+   "title": "VIDEO — video production",
+   "path": "skills/video/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "audio",
+   "title": "AUDIO — voice, TTS, transcription, R2 caching",
+   "path": "skills/audio/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "website",
+   "title": "WEBSITE — design, development, deployment, auditing",
+   "path": "skills/website/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "social-posting",
+   "title": "SOCIAL POSTING — specs, captions, calendars, publishing",
+   "path": "skills/social-posting/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "trend-research",
+   "title": "Trend & competitor research",
+   "path": "skills/trend-research/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "quality-check",
+   "title": "Quality check (Inspector rubric)",
+   "path": "skills/quality-check/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "facebook-page-management",
+   "title": "Facebook Page management",
+   "path": "skills/facebook-page-management/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "sharing-and-remixing",
+   "title": "Sharing and remixing other pages' posts",
+   "path": "skills/sharing-and-remixing/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "build-story-series",
+   "title": "'How we built OFFIC8' picture series",
+   "path": "skills/build-story-series/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "marketplace-selling",
+   "title": "Marketplace selling (Shopee · Lazada · TikTok Shop · Facebook)",
+   "path": "skills/marketplace-selling/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "product-sourcing",
+   "title": "Product research and sourcing (Alibaba, 1688, local)",
+   "path": "skills/product-sourcing/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "dropshipping",
+   "title": "Dropshipping and reselling",
+   "path": "skills/dropshipping/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "pricing-and-profit",
+   "title": "Pricing and profit (unit economics)",
+   "path": "skills/pricing-and-profit/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "online-business-ph",
+   "title": "Running an online business in the Philippines",
+   "path": "skills/online-business-ph/SKILL.md",
+   "origin": "offic8"
+  },
+  {
+   "id": "canvas-design",
+   "title": "canvas-design (installed digest)",
+   "path": "installed/canvas-design.md",
+   "origin": "installed",
+   "source": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/canvas-design",
+   "repo": "anthropics/skills",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "theme-factory",
+   "title": "theme-factory (installed digest)",
+   "path": "installed/theme-factory.md",
+   "origin": "installed",
+   "source": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/theme-factory",
+   "repo": "anthropics/skills",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "frontend-design",
+   "title": "frontend-design (installed digest)",
+   "path": "installed/frontend-design.md",
+   "origin": "installed",
+   "source": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design",
+   "repo": "anthropics/skills",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "webapp-testing",
+   "title": "webapp-testing (installed digest)",
+   "path": "installed/webapp-testing.md",
+   "origin": "installed",
+   "source": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/webapp-testing",
+   "repo": "anthropics/skills",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "internal-comms",
+   "title": "internal-comms (installed digest)",
+   "path": "installed/internal-comms.md",
+   "origin": "installed",
+   "source": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/internal-comms",
+   "repo": "anthropics/skills",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "gemini-api-dev",
+   "title": "gemini-api-dev (installed digest)",
+   "path": "installed/gemini-api-dev.md",
+   "origin": "installed",
+   "source": "https://github.com/google-gemini/gemini-skills/tree/74ef0a6020769b4ed583c8093179850a16ab9f2a/skills/gemini-api-dev",
+   "repo": "google-gemini/gemini-skills",
+   "commit": "74ef0a6020769b4ed583c8093179850a16ab9f2a",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "gemini-omni-flash-api",
+   "title": "gemini-omni-flash-api (installed digest)",
+   "path": "installed/gemini-omni-flash-api.md",
+   "origin": "installed",
+   "source": "https://github.com/google-gemini/gemini-skills/tree/74ef0a6020769b4ed583c8093179850a16ab9f2a/skills/gemini-omni-flash-api",
+   "repo": "google-gemini/gemini-skills",
+   "commit": "74ef0a6020769b4ed583c8093179850a16ab9f2a",
+   "license": "Apache-2.0"
+  },
+  {
+   "id": "web-design-guidelines",
+   "title": "web-design-guidelines (installed digest)",
+   "path": "installed/web-design-guidelines.md",
+   "origin": "installed",
+   "source": "https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines",
+   "repo": "vercel-labs/agent-skills",
+   "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+   "license": "MIT"
+  },
+  {
+   "id": "writing-guidelines",
+   "title": "writing-guidelines (installed digest)",
+   "path": "installed/writing-guidelines.md",
+   "origin": "installed",
+   "source": "https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/writing-guidelines",
+   "repo": "vercel-labs/agent-skills",
+   "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+   "license": "MIT"
+  }
+ ],
+ "assignments": {
+  "social": [
+   "image",
+   "video",
+   "social-posting",
+   "audio",
+   "canvas-design",
+   "theme-factory",
+   "gemini-omni-flash-api",
+   "gemini-api-dev",
+   "writing-guidelines",
+   "facebook-page-management",
+   "sharing-and-remixing",
+   "build-story-series",
+   "marketplace-selling"
+  ],
+  "developer": [
+   "website",
+   "frontend-design",
+   "webapp-testing",
+   "web-design-guidelines",
+   "theme-factory",
+   "gemini-api-dev",
+   "build-story-series"
+  ],
+  "transcriptionist": [
+   "audio",
+   "gemini-api-dev"
+  ],
+  "analyst": [
+   "trend-research",
+   "facebook-page-management",
+   "product-sourcing",
+   "pricing-and-profit"
+  ],
+  "inspector": [
+   "quality-check",
+   "writing-guidelines",
+   "web-design-guidelines",
+   "webapp-testing",
+   "social-posting",
+   "sharing-and-remixing",
+   "build-story-series",
+   "online-business-ph"
+  ],
+  "secretary": [
+   "social-posting",
+   "internal-comms",
+   "facebook-page-management",
+   "build-story-series",
+   "pricing-and-profit"
+  ],
+  "health": [
+   "marketplace-selling",
+   "product-sourcing",
+   "dropshipping",
+   "pricing-and-profit",
+   "online-business-ph",
+   "trend-research",
+   "social-posting",
+   "facebook-page-management",
+   "sharing-and-remixing"
+  ]
+ },
+ "roles": {
+  "social": "Social Media Studio: images, videos and social content",
+  "developer": "Website creation and deployment",
+  "transcriptionist": "Audio and speech",
+  "analyst": "Trends and competitor research (also research and fact-checking — no separate Expert agent)",
+  "inspector": "Mandatory quality checking",
+  "secretary": "Content calendar, task coordination and approval requests",
+  "health": "Business Manager: online selling, marketplaces, sourcing, dropshipping, pricing and marketing"
+ },
+ "curriculum": {
+  "social": {
+   "LOW": "lessons/social/low.md",
+   "MEDIUM": "lessons/social/medium.md",
+   "HIGH": "lessons/social/high.md"
+  },
+  "developer": {
+   "LOW": "lessons/developer/low.md",
+   "MEDIUM": "lessons/developer/medium.md",
+   "HIGH": "lessons/developer/high.md"
+  },
+  "transcriptionist": {
+   "LOW": "lessons/transcriptionist/low.md",
+   "MEDIUM": "lessons/transcriptionist/medium.md",
+   "HIGH": "lessons/transcriptionist/high.md"
+  },
+  "analyst": {
+   "LOW": "lessons/analyst/low.md",
+   "MEDIUM": "lessons/analyst/medium.md",
+   "HIGH": "lessons/analyst/high.md"
+  },
+  "inspector": {
+   "LOW": "lessons/inspector/low.md",
+   "MEDIUM": "lessons/inspector/medium.md",
+   "HIGH": "lessons/inspector/high.md"
+  },
+  "secretary": {
+   "LOW": "lessons/secretary/low.md",
+   "MEDIUM": "lessons/secretary/medium.md",
+   "HIGH": "lessons/secretary/high.md"
+  },
+  "health": {
+   "LOW": "lessons/health/low.md",
+   "MEDIUM": "lessons/health/medium.md",
+   "HIGH": "lessons/health/high.md"
+  }
+ },
+ "expertDecision": "No separate 'expert' agent: research and fact-checking stay with the Analyst to avoid a duplicate agent."
+}

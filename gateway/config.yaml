@@ -1,0 +1,13 @@
+# OFFIC8 LiteLLM gateway
+# Models and provider credentials are registered dynamically from OFFIC8.
+# Keep provider keys out of this file.
+model_list: []
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: true
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 90

@@ -1,0 +1,17 @@
+{
+  "id": "secretary-cafe",
+  "name": "Café Secretary",
+  "character": "Secretary",
+  "agent": "secretary",
+  "voice": "Kore",
+  "version": "7",
+  "poster": "v/poster.jpg",
+  "preview": "v/poster.jpg",
+  "videos": { "greet": "v/greet.mp4", "idle": "v/idle.mp4", "listen": "v/listen.mp4", "think": "v/think.mp4", "talk": "v/talk.mp4", "worry": "v/worry.mp4" },
+  "framing": "47% center",
+  "moods": { "idle": "Online", "greet": "Happy to see you!", "listen": "Listening…", "think": "Thinking…", "talk": "Talking…", "worry": "Something needs your attention" },
+  "colors": { "bg": "#18110d", "panel": "#231a14", "card": "#2d221a", "line": "#3d2f24", "fg": "#f6eee6", "mute": "#bfae9e", "acc": "#d9a35b", "me": "#3b5f57", "glass": "rgba(28,19,13,.78)", "stage": "#2a1d14" },
+  "buttons": { "voiceOn": "🔊", "voiceOff": "🔇", "outputs": "📂", "settings": "⚙", "mic": "🎤", "stop": "⏹", "send": "➤", "attach": "📎", "alarms": "⏰", "call": "📞" },
+  "sounds": { "ring": "voice/ring.m4a", "alarm": "voice/wake.m4a" },
+  "texts": { "placeholder": "Say something…", "empty": "Say hi to your Secretary 👋", "thinking": "Secretary is thinking…" }
+}

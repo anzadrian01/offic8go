@@ -1,0 +1,18 @@
+{
+  "appId": "app.offic8.hq",
+  "appName": "OFFIC8 Office",
+  "webDir": "www",
+  "server": {
+    "url": "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

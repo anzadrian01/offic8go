@@ -1,0 +1,71 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, saved-copy]
+    paths:
+      - "app/**"
+      - "m/themes/secretary-cafe/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+  id-token: write   # GitHub's signed build token, used to publish the APK to the OFFIC8 download links
+
+jobs:
+  build:
+    # Two apps: the Secretary phone app (/m, with calls and alarms) and the full office app.
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [secretary, office]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Office app settings
+        if: matrix.app == 'office'
+        run: cp office/capacitor.config.json capacitor.config.json
+      - name: Bundle the default theme (videos, voice clips, buttons)
+        if: matrix.app == 'secretary'
+        run: |
+          mkdir -p www/m/themes
+          cp -r ../m/themes/secretary-cafe www/m/themes/
+          du -sh www/m
+      - name: Create the Android project
+        run: |
+          npx cap add android
+          OFFIC8_APP=${{ matrix.app }} node scripts/patch-android.mjs
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app == 'office' && 'offic8-office-debug-apk' || 'offic8-debug-apk' }}
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+      - name: Publish for direct download (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=offic8-apk" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          for i in 1 2 3 4 5 6; do
+            if curl -sS --fail -X PUT -H "Authorization: Bearer $TOKEN" -H "content-type: application/vnd.android.package-archive" --data-binary @android/app/build/outputs/apk/debug/app-debug.apk https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/api/apk/${{ matrix.app }}; then break; fi
+            sleep 30
+          done
+          echo "Direct download: https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/download/${{ matrix.app }}.apk" >> $GITHUB_STEP_SUMMARY
