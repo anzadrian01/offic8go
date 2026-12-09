@@ -1,9 +1,8 @@
-name = "offic8"
+name = "offic8-portable"
 compatibility_date = "2026-12-03"
 compatibility_flags = ["nodejs_compat"]
 main = "worker.js"
 preview_urls = false
-# Keep variables and secrets set in the Cloudflare dashboard when deploying from GitHub.
 keep_vars = true
 
 [assets]
@@ -11,27 +10,16 @@ directory = "."
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/download/*"]
 
-# Your D1 database (see SETUP.md, step 3). Replace the id with your own database's id.
+# Intentionally bind to the existing OFFIC8 production database so the
+# portable Secretary sees the same conversations and settings.
 [[d1_databases]]
 binding = "DB"
 database_name = "offic8"
-database_id = "YOUR_D1_DATABASE_ID"
+database_id = "1eda84db-f582-48e2-a21a-b90f53bbb5d8"
 
-# Your R2 bucket (see SETUP.md, step 3).
+# Shared file storage keeps Secretary attachments available in both clients.
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "offic8"
 
-# Live phone calls: one Durable Object per call (optional feature; free-plan compatible SQLite class).
-[[durable_objects.bindings]]
-name = "LIVE_CALL"
-class_name = "LiveCall"
-
-[[migrations]]
-tag = "v1-live-call"
-new_sqlite_classes = ["LiveCall"]
-
-# Night study every 15 min from 00:00 to 05:45 Philippine time (16:00-21:45 UTC),
-# and a minute job (scheduled calls, office voices, the daily office episode).
-[triggers]
-crons = ["*/15 16-21 * * *", "* * * * *"]
+# No cron triggers here: the main OFFIC8 Worker remains the only scheduler.
