@@ -70,7 +70,7 @@ import java.util.Map;
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
-    ${SECRETARY ? "registerPlugin(AlarmPlugin.class);" : ""}
+    ${SECRETARY ? "registerPlugin(AlarmPlugin.class);" : (LUCI ? "registerPlugin(LuciDeviceProfilePlugin.class);" : "")}
     super.onCreate(savedInstanceState);
     // File downloads (reports, documents, pictures): open them in the phone's browser, which saves them.
     bridge.getWebView().setDownloadListener((url, userAgent, disposition, mime, length) -> {
