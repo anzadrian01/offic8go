@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* layout */
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,420px) 1fr}
 #msg,#out{min-height:0;display:flex;flex-direction:column}
-#msg{border-right:1px solid var(--line);background:var(--panel)}
+#msg{border-right:1px solid var(--line);background:var(--panel)}#luciStage{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 35% 50%,#174b5a55,transparent 55%)}#luciOrb{width:54px;height:54px;flex:none;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#e4ffff 0 3%,#6eeaff 8%,#1b789b 34%,#0a263b 66%,#020b16 100%);box-shadow:0 0 12px #37cfff99,0 0 34px #168dbb55,inset 0 0 12px #b7f7ff88;animation:orbFloat 4s ease-in-out infinite}#luciOrb:before,#luciOrb:after{content:"";position:absolute;inset:-6px;border:1px solid #5adcf877;border-radius:50%;transform:rotateX(65deg)}#luciOrb:after{inset:-10px;transform:rotateY(65deg);border-color:#8cecff55}#luciOrb.listening{box-shadow:0 0 18px #ff536f,0 0 44px #ff536f88,inset 0 0 14px #ffd0d8}#luciOrb.thinking{animation:orbPulse 1s ease-in-out infinite;box-shadow:0 0 20px #40d8ff,0 0 48px #168dbb}#luciOrb.speaking{animation:orbPulse .55s ease-in-out infinite;box-shadow:0 0 24px #78f1ff,0 0 55px #2cb9df}#luciMeta{display:flex;flex-direction:column;gap:2px}#luciMeta b{letter-spacing:.16em;font-size:12px}#luciMeta small{font-size:11px;color:var(--mut)}@keyframes orbFloat{50%{transform:translateY(-3px)}}@keyframes orbPulse{50%{transform:scale(1.09);filter:brightness(1.3)}}
 .head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .head h2{margin:0;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .head small{color:var(--mut);font-size:12px}
@@ -242,7 +242,7 @@ function sys(t,err){const d=document.createElement('div');d.className='m sys'+(e
 async function submit(e){
  e?.preventDefault();const t=text.value.trim();if(!t||pending||!cur)return;
  const id=cur;text.value='';grow();send.disabled=true;
- msgs.push({mine:true,text:t,at:new Date().toISOString(),att:[]});pending=true;render();
+ msgs.push({mine:true,text:t,at:new Date().toISOString(),att:[]});pending=true;$('luciOrb').className='thinking';$('luciMeta').lastElementChild.textContent='Thinking…';render();
  const slow=setTimeout(()=>{if(pending){pending='slow';render()}},20000);
  const ac=new AbortController(),kill=setTimeout(()=>ac.abort(),330000);
  try{
@@ -336,14 +336,14 @@ function speak(value){
 }
 function stopListening(){
  if(recognition){try{recognition.stop()}catch{}}
- listening=false;$('mic').classList.remove('listening');$('mic').textContent='🎙';$('mic').setAttribute('aria-label','Tap to talk');
+ listening=false;$('mic').classList.remove('listening');$('luciOrb').className='';$('luciMeta').lastElementChild.textContent='Lucida Sans Console · Ready';$('mic').textContent='🎙';$('mic').setAttribute('aria-label','Tap to talk');
 }
 $('mic').addEventListener('click',()=>{
  if(listening){stopListening();return}
  if(!SpeechRecognition){sys('Speech recognition is not available in this browser. Try Chrome on Android or use text chat.',true);return}
  try{
   recognition=new SpeechRecognition();recognition.lang=navigator.language||'en-PH';recognition.interimResults=true;recognition.continuous=false;
-  recognition.onstart=()=>{listening=true;$('mic').classList.add('listening');$('mic').textContent='■';$('mic').setAttribute('aria-label','Stop listening')};
+  recognition.onstart=()=>{listening=true;$('mic').classList.add('listening');$('luciOrb').className='listening';$('luciMeta').lastElementChild.textContent='Listening…';$('mic').textContent='■';$('mic').setAttribute('aria-label','Stop listening')};
   recognition.onresult=e=>{let value='';for(let i=e.resultIndex;i<e.results.length;i++)value+=e.results[i][0].transcript;if(value){text.value=value;grow();if(e.results[e.results.length-1].isFinal){stopListening();submit()}}};
   recognition.onerror=e=>{stopListening();sys('Microphone: '+(e.error||'speech recognition error'),true)};
   recognition.onend=()=>{if(listening)stopListening()};
