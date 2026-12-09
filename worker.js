@@ -6508,6 +6508,60 @@ async function appRoute(request, env, url, ctx) {
   return json({ error: "Not found." }, 404);
 }
 
+
+/**
+ * Portable-use backup: once per 24 hours, snapshot shared Secretary/direct
+ * conversations into a dated R2 prefix. The live D1 database remains the
+ * source of truth; attachments stay in the shared R2 work-files namespace.
+ * Only conversation records are copied here (never provider keys or secrets).
+ */
+async function portableConversationBackup(env) {
+  await ensureTables(env);
+  const now = Date.now();
+  const marker = await env.DB.prepare("SELECT value FROM offic8_settings WHERE key='portable-backup-last'").first().catch(() => null);
+  let last = 0;
+  try { last = Number(JSON.parse(marker?.value || "0")) || 0; } catch {}
+  if (last && now - last < 24 * 60 * 60 * 1000) return { skipped: true };
+
+  const stamp = new Date(now).toISOString().replace(/[:.]/g, "-");
+  const createdAt = new Date(now).toISOString();
+  const conversations = (await env.DB.prepare(
+    "SELECT id,kind,title,members,created_at,updated_at,last_message_at FROM offic8_conversations WHERE kind IN ('direct','app') ORDER BY updated_at"
+  ).all()).results || [];
+  let messageCount = 0;
+
+  for (const conversation of conversations) {
+    const messages = (await env.DB.prepare(
+      "SELECT id,conversation_id,sender,recipient,text,attachments,task_id,created_at FROM offic8_messages WHERE conversation_id=? ORDER BY created_at"
+    ).bind(conversation.id).all()).results || [];
+    const safeId = encodeURIComponent(conversation.id).replace(/%/g, "_");
+    await env.BUCKET.put(
+      "portable-backups/" + stamp + "/" + safeId + ".json",
+      JSON.stringify({ version: 1, createdAt, conversation, messages }),
+      { httpMetadata: { contentType: "application/json" } }
+    );
+    messageCount += messages.length;
+  }
+
+  const manifest = {
+    version: 1,
+    createdAt,
+    conversationCount: conversations.length,
+    messageCount,
+    filesRemainInSharedR2: true,
+    contents: "Shared direct/app conversation records only; provider secrets and API keys are excluded."
+  };
+  await env.BUCKET.put(
+    "portable-backups/" + stamp + "/manifest.json",
+    JSON.stringify(manifest),
+    { httpMetadata: { contentType: "application/json" } }
+  );
+  await env.DB.prepare(
+    "INSERT INTO offic8_settings (key,value,updated_at) VALUES ('portable-backup-last',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at"
+  ).bind(JSON.stringify(now), createdAt).run();
+  return manifest;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     await applyOwnerPhone(env).catch(() => {});
@@ -6596,11 +6650,19 @@ export default {
     // GET /api/drive/files?folder=<link or id>: the folder's files and which pictures are new, reserved or used.
     if (url.pathname === "/api/drive/files" && request.method === "GET") { try { const l = await driveFiles(env, url.searchParams.get("folder") || ""); return json(l, l.ok ? 200 : 400); } catch (error) { return json({ ok: false, error: String(error?.message || error) }, 502); } }
     const attachMatch = url.pathname.match(/^\/api\/chat\/([^/]+)\/attach$/);
-    if (attachMatch && request.method === "POST") return threadAttachApi(request, env, decodeURIComponent(attachMatch[1]));
+    if (attachMatch && request.method === "POST") {
+      const response = await threadAttachApi(request, env, decodeURIComponent(attachMatch[1]));
+      if (ctx) ctx.waitUntil(portableConversationBackup(env).catch(error => console.error("Portable backup failed", String(error?.message || error))));
+      return response;
+    }
     const historyMatch = url.pathname.match(/^\/api\/chat\/([^/]+)\/history$/);
     if (historyMatch) return chatHistoryApi(request, env, decodeURIComponent(historyMatch[1]));
     const chatMatch = url.pathname.match(/^\/api\/chat\/([^/]+)$/);
-    if (chatMatch) return chat(request, env, decodeURIComponent(chatMatch[1]));
+    if (chatMatch) {
+      const response = await chat(request, env, decodeURIComponent(chatMatch[1]));
+      if (request.method === "POST" && ctx) ctx.waitUntil(portableConversationBackup(env).catch(error => console.error("Portable backup failed", String(error?.message || error))));
+      return response;
+    }
     if (url.pathname === "/api/ai/status") {
       const configured = Boolean(env.LITELLM_BASE_URL && (env.LITELLM_API_KEY || env.LITELLM_MASTER_KEY));
       if (!configured) return json({ configured: false, connected: false, provider: "LiteLLM", message: "Set the LiteLLM gateway URL and inference key." });
