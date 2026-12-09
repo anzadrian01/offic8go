@@ -1,0 +1,77 @@
+/* Luci / OFFIC8 Hybrid JARVIS visual foundation.
+   Presentation-only layer: preserves existing DOM IDs, API calls, storage and workflows. */
+:root{
+  color-scheme:dark;
+  --bg:#07111d;--fg:#e8f5ff;--card:#102236;--panel:#0b1b2b;--line:#1d4058;
+  --acc:#56d8ff;--me:#123c55;--mut:#91aabd;--err:#ff8b9a;
+  --luci-glow:0 0 24px #38cfff22;
+}
+html,body{background-color:var(--bg);color:var(--fg)}
+body{background-image:radial-gradient(ellipse at 50% -18%,#174c6b66 0,transparent 54%)}
+button,.ib,.chip{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button,.ib{border-color:var(--line)!important}
+button:hover,.ib:hover{border-color:#56d8ff88!important;box-shadow:0 0 0 2px #56d8ff12}
+button:active,.ib:active{transform:translateY(1px)}
+input,textarea,select{accent-color:var(--acc)}
+input:focus,textarea:focus,select:focus{outline:2px solid #56d8ff66;outline-offset:1px}
+a{color:var(--acc)}
+/* shared glass surfaces */
+#top,#tabs,#msg,#out,#shelf,#settings,.settings-card,.agent-card,.api-entry,.api-category,
+#worldchat,#side,#tools,#post,#inbox,.item,.model-sheet,.sheet,.model-card{
+  border-color:var(--line)!important;
+}
+#top,header,.head,.settings-topbar{background:linear-gradient(115deg,#0d2133f2,#0a1928f2)!important}
+#worldchat,#side,#tools,.settings-card,.agent-card,.api-entry,.api-category,.item,.model-sheet,.sheet,.model-card{
+  box-shadow:var(--luci-glow),0 10px 28px #0002;
+}
+#worldchat,#side{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+/* cyan controls and active states */
+#gear,.settings-tabs button.on,.tl button.on,.chip.on,#tabs button.on,
+#send,#mic.listening,.agent-actions button.primary,.api-add{
+  border-color:#56d8ff!important;
+}
+#gear.on,.settings-tabs button.on,.tl button.on,.chip.on,#tabs button.on{color:var(--acc)!important}
+#send{background:linear-gradient(135deg,#08799c,#159ec2)!important;color:#f4fcff!important}
+#mic.listening{background:#7d293f!important;color:#fff!important}
+#log .m.me,.m.me,.msg.you{background:linear-gradient(135deg,#123d56,#102b43)!important;border:1px solid #2d7596}
+#log .m:not(.me),.msg:not(.you){border:1px solid #25445a}
+/* Luci voice stage */
+#luciStage,.hero{background:radial-gradient(ellipse at 50% 50%,#12425a66,transparent 70%)!important}
+#luciOrb,.orb{filter:saturate(1.12);box-shadow:0 0 18px #37cfffaa,0 0 52px #168dbb66,inset 0 0 16px #b7f7ff99}
+#luciOrb.listening,.orb.listen{box-shadow:0 0 22px #ff536f,0 0 58px #ff536f88}
+#luciOrb.thinking,.orb.think{box-shadow:0 0 24px #40d8ff,0 0 58px #168dbb}
+#luciOrb.speaking,.orb.speak{box-shadow:0 0 28px #78f1ff,0 0 64px #2cb9df}
+/* Office map overlays and controls */
+#viewControls,#wcHead,#wcBroadcastBox{background:#0b1b2beF!important;border-color:var(--line)!important}
+#worldchat .wc-thread{background:#10263a!important;border-color:#23455d!important}
+#worldchat .wc-thread.active{border-color:var(--acc)!important;background:#12364c!important}
+#agentTranscript p,#wcTranscript p{background:#11283b!important}
+#agentTranscript p.me,#wcTranscript p.me{background:#123d56!important}
+#tools{background:#0b1b2bf2!important}
+#settings{background:#07111df5!important}
+.settings-card,.agent-card,.api-entry,.api-category,.item{background:#0d2032!important}
+.settings-field input,.settings-field textarea,.settings-field select,.api-grid input,.api-grid select{
+  background:#081725!important;color:var(--fg)!important;border-color:#25465d!important
+}
+/* Output and files */
+#screen .doc{background:#0d2032!important;border-color:var(--line)!important}
+#files .f,.f{background:#102236!important;border-color:var(--line)!important}
+#files .f.on,.f.on{border-color:var(--acc)!important;box-shadow:0 0 0 2px #56d8ff18}
+#gate{background:#020914df!important;backdrop-filter:blur(10px)}
+#gate form{background:#0d2032!important;border-color:var(--line)!important;box-shadow:0 20px 60px #0008}
+#gate input{background:#071725!important;color:var(--fg)!important;border-color:var(--line)!important}
+#gate button{background:#08799c!important;color:#fff!important}
+/* Model and settings sheets */
+#modelManager,#settings{backdrop-filter:blur(12px)}
+.model-card,.model-sheet,.sheet{background:#0b1b2b!important}
+.model-card p,.hero p,#luciMeta small,.head small{color:var(--mut)!important}
+@media(max-width:760px){
+  #top{gap:6px}
+  #brand{letter-spacing:.1em}
+  #luciStage{padding:10px}
+  #luciOrb,.orb{transform:scale(.92)}
+  #comp,.composer{background:linear-gradient(180deg,#081725,#07111d)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
