@@ -3,11 +3,14 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, copyFileSync, rmSync } from "node:fs";
 // Two apps from one project: the Secretary phone app (default) and the office app (OFFIC8_APP=office,
 // built with app/office/capacitor.config.json): the full office, no ring screen or alarms.
-const OFFICE = process.env.OFFIC8_APP === "office";
+const APP_KIND = process.env.OFFIC8_APP || "secretary";
+const OFFICE = APP_KIND === "office";
+const LUCI = APP_KIND === "luci";
+const SECRETARY = !OFFICE && !LUCI;
 const appId = JSON.parse(readFileSync("capacitor.config.json", "utf8")).appId;
 const path = "android/app/src/main/AndroidManifest.xml";
 let xml = readFileSync(path, "utf8");
-const perms = OFFICE ? ["android.permission.INTERNET", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"] : ["android.permission.INTERNET", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS",
+const perms = (OFFICE || LUCI) ? ["android.permission.INTERNET", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"] : ["android.permission.INTERNET", "android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS",
   // In-app calls and alarms: ring at the time (exact alarms), over the lock screen, with sound, after reboots, in the background.
   "android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.USE_EXACT_ALARM",
   "android.permission.USE_FULL_SCREEN_INTENT", "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
@@ -19,7 +22,7 @@ for (const p of perms) {
 if (!xml.includes("android.hardware.microphone")) xml = xml.replace("</manifest>", `    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n</manifest>`);
 if (!xml.includes("android:windowSoftInputMode")) xml = xml.replace(/<activity\b/, `<activity android:windowSoftInputMode="adjustResize"`);
 // The ring screen, the ringing service and the alarm/boot receiver.
-if (!OFFICE && !xml.includes(".RingActivity")) xml = xml.replace("</application>", `        <activity android:name=".RingActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
+if (SECRETARY && !xml.includes(".RingActivity")) xml = xml.replace("</application>", `        <activity android:name=".RingActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
             android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="app.offic8.office.ring"
             android:screenOrientation="portrait" android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
         <service android:name=".RingService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
@@ -36,7 +39,7 @@ console.log("AndroidManifest.xml patched:", perms.join(", "));
 // App icon: the Secretary (PNG launcher icons for every density; the default adaptive icon is removed).
 const res = "android/app/src/main/res";
 const icons = OFFICE ? "icons-office" : "icons";
-for (const dir of readdirSync(icons)) {
+for (const dir of (LUCI ? [] : readdirSync(icons))) {
   for (const f of readdirSync(icons + "/" + dir)) if (existsSync(res + "/" + dir)) copyFileSync(icons + "/" + dir + "/" + f, res + "/" + dir + "/" + f);
 }
 if (existsSync(res + "/mipmap-anydpi-v26")) rmSync(res + "/mipmap-anydpi-v26", { recursive: true, force: true });
@@ -46,7 +49,7 @@ console.log("Launcher icons replaced:", icons);
 // (copied to www/m by the build), so they never need downloading. Anything not bundled loads from the web.
 const pkgDir = "android/app/src/main/java/" + appId.replace(/\./g, "/");
 // In-app calls and alarms (Java sources in app/native): Secretary app only.
-if (!OFFICE) {
+if (SECRETARY) {
   for (const f of readdirSync("native")) if (f.endsWith(".java")) copyFileSync("native/" + f, pkgDir + "/" + f);
   console.log("Native calls and alarms added:", readdirSync("native").join(", "));
 }
@@ -67,7 +70,7 @@ import java.util.Map;
 public class MainActivity extends BridgeActivity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
-    ${OFFICE ? "" : "registerPlugin(AlarmPlugin.class);"}
+    ${SECRETARY ? "registerPlugin(AlarmPlugin.class);" : ""}
     super.onCreate(savedInstanceState);
     // File downloads (reports, documents, pictures): open them in the phone's browser, which saves them.
     bridge.getWebView().setDownloadListener((url, userAgent, disposition, mime, length) -> {
