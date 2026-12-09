@@ -47,3 +47,13 @@ The branch workflow builds a separate artifact named `luci-android-debug-apk`. T
 - Offline voice recognition depends on installed Android speech services and may require network; fully offline speech recognition is not yet bundled.
 - Worker URL must be configured after the portable Worker is deployed.
 - Offline queue is local persistence only at this milestone; cloud conflict-safe synchronization is not yet implemented.
+
+
+## Unified Files Portal (testing milestone)
+
+Luci now includes a separate `portal.html` Files workspace, opened from the main Luci header. It has three locations:
+- **Google Drive**: lists files from a folder link or the existing OFFIC8 default Drive picture folder using `GET /api/drive/files`. The current Worker reader requires a folder shared as “Anyone with the link” (Viewer is enough). This is read-only; it does not provide Google account OAuth, private Drive access, upload, move, or delete.
+- **OFFIC8 Storage**: lists and uploads Secretary workspace files through `/api/work-files/secretary` in the existing OFFIC8 R2 bucket (20 MB per file).
+- **Device**: shows files selected from Android's system file picker; local file access remains user-selected.
+
+The portal reuses the Worker URL stored by Luci Settings. It is a UI/integration milestone, not a deployed Worker change. The Google Drive route's current folder listing filters out subfolders, so folder-tree navigation is not included yet.
