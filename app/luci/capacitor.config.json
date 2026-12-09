@@ -1,0 +1,10 @@
+{
+  "appId": "app.offic8.luci",
+  "appName": "Luci",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
