@@ -23,7 +23,7 @@ Runtime target: Google AI Edge **LiteRT-LM Kotlin Android API**:
 implementation("com.google.ai.edge.litertlm:litertlm-android:latest.release")
 ```
 
-The native inference layer is the next implementation milestone. The current shell does not yet run Gemma locally. Before enabling model download, verify the actual tablet SoC, available storage, RAM headroom, Android version, runtime backend compatibility, and sustained thermal/performance behavior. Do not assume MediaTek NPU acceleration is available just because LiteRT-LM supports some MediaTek NPU configurations.
+The Luci Model Manager now performs a native Android hardware preflight (RAM, available app storage, Android version, device and SoC identifiers). It blocks Gemma 4 E2B download unless the published 8 GB minimum RAM threshold is met. The current tablet profile supplied for development is 6 GB RAM / MediaTek Helio G99, so Gemma 4 E2B is intentionally blocked. Google's published MediaTek NPU examples list MT6989 and MT6991, not Helio G99; do not assume NPU support. The manager currently reports compatibility and links to model details; it does not download weights or run inference yet. The native LiteRT-LM inference engine, a verified smaller model package, and model download/resume are still future milestones. Before enabling any model, verify the exact tablet SoC, available storage, RAM headroom, Android version, runtime backend compatibility, and sustained thermal/performance behavior.
 
 ## Online mode
 
@@ -42,7 +42,7 @@ The branch workflow builds a separate artifact named `luci-android-debug-apk`. T
 
 ## Current limitations
 
-- Native LiteRT-LM engine and model manager not yet wired into Capacitor.
+- Model Manager UI and native hardware preflight are wired into the Luci Capacitor build; model downloads and native LiteRT-LM inference are not yet implemented.
 - No background model download/resume yet.
 - Offline voice recognition depends on installed Android speech services and may require network; fully offline speech recognition is not yet bundled.
 - Worker URL must be configured after the portable Worker is deployed.
