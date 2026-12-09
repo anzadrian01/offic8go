@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07121d"><title>Luci · Lucida Sans Console</title>
+<style>
+:root{color-scheme:dark;--bg:#06111b;--panel:#0b1b29;--line:#18374b;--cyan:#69e8ff;--mut:#8ca8b9;--fg:#e7f7ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 20%,#12354b 0,#06111b 52%);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.2em}.brand small{display:block;font-size:9px;letter-spacing:.12em;color:var(--mut);font-weight:500}
+.status{font-size:11px;color:var(--mut);border:1px solid var(--line);padding:5px 9px;border-radius:99px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:760px;width:100%;margin:auto}
+.hero{display:flex;align-items:center;justify-content:center;gap:18px;padding:20px 8px 14px}
+.orb{width:90px;height:90px;flex:none;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 28%,#f1ffff 0 3%,#8bf2ff 8%,#238ab0 34%,#0a2d48 68%,#020b15 100%);box-shadow:0 0 18px #37cfff99,0 0 48px #168dbb66,inset 0 0 16px #b7f7ff99;animation:float 4s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;inset:-9px;border:1px solid #5adcf877;border-radius:50%;transform:rotateX(65deg)}.orb:after{inset:-15px;transform:rotateY(65deg);border-color:#8cecff55}
+.orb.listen{box-shadow:0 0 20px #ff536f,0 0 55px #ff536f88}.orb.think{animation:pulse 1s infinite}.orb.speak{animation:pulse .5s infinite;box-shadow:0 0 28px #78f1ff,0 0 60px #2cb9df}
+.hero h1{font-size:17px;letter-spacing:.16em;margin:0}.hero p{margin:3px 0;color:var(--mut);font-size:12px}
+@keyframes float{50%{transform:translateY(-4px)}}@keyframes pulse{50%{transform:scale(1.09);filter:brightness(1.3)}}
+#log{flex:1;min-height:130px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#06121dcc;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:90%;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#10283a;overflow-wrap:anywhere}.msg.you{align-self:flex-end;background:#0c3546;border-color:#1b6074}.msg small{display:block;color:var(--mut);font-size:10px;margin-bottom:3px}
+.composer{display:flex;gap:8px;padding:12px 0 6px}.composer textarea{flex:1;min-width:0;resize:none;max-height:120px;background:#071722;border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--fg);font:inherit;font-size:16px}
+button{color:var(--fg);background:#102a3b;border:1px solid #24516a;border-radius:13px;padding:10px 13px;font:inherit}
+#mic{width:52px;font-size:21px}#mic.active{background:#7b2438;border-color:#ff647c}#send{background:#087b98;border-color:#26c5e5}
+footer{display:flex;justify-content:space-between;gap:10px;padding:4px 0 12px;color:var(--mut);font-size:11px}
+#settings{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}#settings.open{display:flex}.sheet{width:min(440px,100%);background:#0b1b29;border:1px solid var(--line);border-radius:18px;padding:18px}.sheet input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#06111b;color:var(--fg);margin:8px 0 12px}.actions{display:flex;gap:8px;justify-content:flex-end}
+</style></head>
+<body>
+<header><div class="brand">LUCI<small>LUCIDA SANS CONSOLE · OFFIC8</small></div><button id="settingsBtn" aria-label="Settings">⚙</button></header>
+<main>
+<section class="hero"><div id="orb" class="orb"></div><div><h1>AT YOUR SERVICE</h1><p id="mood">Lucida Sans Console · Ready</p><p id="model">Local model: not installed yet</p></div></section>
+<div id="log" aria-live="polite"><div class="msg"><small>LUCI</small>Hello. I'm Luci, your OFFIC8 secretary. Tap the microphone or type a message to begin.</div></div>
+<form class="composer" id="composer"><textarea id="prompt" rows="1" placeholder="Message Luci…" enterkeyhint="send"></textarea><button id="mic" type="button" aria-label="Tap to talk">🎙</button><button id="send" type="submit">➤</button></form>
+<footer><span id="connection">Offline-ready · local chat storage</span><span id="sync">Not connected</span></footer>
+</main>
+<div id="settings"><div class="sheet"><h3>Luci connection</h3><p style="color:var(--mut);font-size:12px">Set the portable OFFIC8 Worker URL when it has been deployed. Leave blank for local-only mode.</p><input id="endpoint" placeholder="https://your-portable-worker.workers.dev"><input id="password" type="password" placeholder="OFFIC8 admin password (session only)"><div class="actions"><button id="cancel">Close</button><button id="save">Save</button></div></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),log=$('log'),prompt=$('prompt');
+let endpoint=localStorage.getItem('luci.endpoint')||'',token='',recognition=null,recording=false;
+$('endpoint').value=endpoint;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function state(s,kind=''){ $('mood').textContent=s;$('orb').className='orb '+kind }
+function add(who,body,mine=false){const d=document.createElement('div');d.className='msg'+(mine?' you':'');d.innerHTML='<small>'+who+'</small>'+esc(body).replace(/\n/g,'<br>');log.append(d);log.scrollTop=log.scrollHeight}
+function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('luci-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('messages',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function store(who,text){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('messages','readwrite');tx.objectStore('messages').put({id:crypto.randomUUID(),who,text,at:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function restore(){const d=await db();const rows=await new Promise((resolve,reject)=>{const r=d.transaction('messages').objectStore('messages').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(rows.length){log.innerHTML='';rows.sort((a,b)=>a.at-b.at).slice(-100).forEach(m=>add(m.who,m.text,m.who==='YOU'))}}
+async function api(path,options={}){const r=await fetch(endpoint.replace(/\/$/,'')+path,{...options,headers:{'content-type':'application/json',...(token?{'Authorization':'Bearer '+token}:{}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Worker request failed '+r.status);return d}
+async function sendMessage(value){const t=value.trim();if(!t)return;prompt.value='';add('YOU',t,true);await store('YOU',t);state('Thinking…','think');
+ try{let reply='';if(endpoint){const d=await api('/api/chat/secretary',{method:'POST',body:JSON.stringify({text:t,channel:'luci-android'})});reply=d.reply||'The server returned an empty reply.';$('sync').textContent='Cloud connected'}else{reply='I saved your message on this device. Connect the OFFIC8 Worker and install the local Gemma model to enable AI replies.'}
+ add('LUCI',reply);await store('LUCI',reply);say(reply)
+ }catch(e){add('SYSTEM','Could not reach OFFIC8: '+e.message);$('sync').textContent='Sync unavailable'}finally{state('Lucida Sans Console · Ready')}}
+function say(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();state('Speaking…','speak');const u=new SpeechSynthesisUtterance(t);u.onend=()=>state('Lucida Sans Console · Ready');speechSynthesis.speak(u)}catch{}}
+$('composer').addEventListener('submit',e=>{e.preventDefault();sendMessage(prompt.value)});
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(recording){recognition?.stop();return}if(!SR){add('SYSTEM','Speech recognition is unavailable. Use the keyboard or enable Android speech services.');return}recognition=new SR();recognition.lang=navigator.language||'en-PH';recognition.interimResults=false;recognition.continuous=false;recognition.onstart=()=>{recording=true;$('mic').classList.add('active');state('Listening…','listen')};recognition.onresult=e=>{prompt.value=e.results[0][0].transcript;sendMessage(prompt.value)};recognition.onerror=e=>add('SYSTEM','Microphone: '+e.error);recognition.onend=()=>{recording=false;$('mic').classList.remove('active');state('Lucida Sans Console · Ready')};recognition.start()};
+$('settingsBtn').onclick=()=>$('settings').classList.add('open');$('cancel').onclick=()=>$('settings').classList.remove('open');$('save').onclick=()=>{endpoint=$('endpoint').value.trim();localStorage.setItem('luci.endpoint',endpoint);$('settings').classList.remove('open');$('sync').textContent=endpoint?'Worker configured':'Local only'};
+restore();$('sync').textContent=endpoint?'Worker configured':'Not connected';
+})();
+</script></body></html>
