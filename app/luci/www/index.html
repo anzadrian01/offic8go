@@ -23,21 +23,22 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:760px;widt
 button{color:var(--fg);background:#102a3b;border:1px solid #24516a;border-radius:13px;padding:10px 13px;font:inherit}
 #mic{width:52px;font-size:21px}#mic.active{background:#7b2438;border-color:#ff647c}#send{background:#087b98;border-color:#26c5e5}
 footer{display:flex;justify-content:space-between;gap:10px;padding:4px 0 12px;color:var(--mut);font-size:11px}
-#settings{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}#settings.open{display:flex}.sheet{width:min(440px,100%);background:#0b1b29;border:1px solid var(--line);border-radius:18px;padding:18px}.sheet input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#06111b;color:var(--fg);margin:8px 0 12px}.actions{display:flex;gap:8px;justify-content:flex-end}
+#modelManager{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:18px;z-index:5}#modelManager.open{display:flex}.model-sheet{width:min(560px,100%);max-height:88vh;overflow:auto;background:#0b1b29;border:1px solid var(--line);border-radius:18px;padding:18px}.model-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0;background:#071722}.model-card h4{margin:0 0 5px}.model-card p{font-size:12px;color:var(--mut);margin:5px 0}.model-state{font-size:11px;color:#ffd28a}.model-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}.model-actions button:disabled{opacity:.4}#settings{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:20px}#settings.open{display:flex}.sheet{width:min(440px,100%);background:#0b1b29;border:1px solid var(--line);border-radius:18px;padding:18px}.sheet input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#06111b;color:var(--fg);margin:8px 0 12px}.actions{display:flex;gap:8px;justify-content:flex-end}
 </style></head>
 <body>
-<header><div class="brand">LUCI<small>LUCIDA SANS CONSOLE · OFFIC8</small></div><button id="settingsBtn" aria-label="Settings">⚙</button></header>
+<header><div class="brand">LUCI<small>LUCIDA SANS CONSOLE · OFFIC8</small></div><div style="display:flex;gap:7px"><button id="modelBtn" aria-label="Model Manager">MODEL</button><button id="settingsBtn" aria-label="Settings">⚙</button></div></header>
 <main>
 <section class="hero"><div id="orb" class="orb"></div><div><h1>AT YOUR SERVICE</h1><p id="mood">Lucida Sans Console · Ready</p><p id="model">Local model: not installed yet</p></div></section>
 <div id="log" aria-live="polite"><div class="msg"><small>LUCI</small>Hello. I'm Luci, your OFFIC8 secretary. Tap the microphone or type a message to begin.</div></div>
 <form class="composer" id="composer"><textarea id="prompt" rows="1" placeholder="Message Luci…" enterkeyhint="send"></textarea><button id="mic" type="button" aria-label="Tap to talk">🎙</button><button id="send" type="submit">➤</button></form>
 <footer><span id="connection">Offline-ready · local chat storage</span><span id="sync">Not connected</span></footer>
 </main>
+<div id="modelManager"><div class="model-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Luci · Model Manager</h3><button id="closeModels">✕</button></div><p style="color:var(--mut);font-size:12px">On-device models run locally after installation. Luci will not download multi-gigabyte files without a successful device check and your confirmation.</p><div class="model-card"><h4>Device compatibility</h4><p id="deviceSummary">Checking tablet hardware…</p><p id="deviceDetail" class="model-state">Waiting for device profile</p><div class="model-actions"><button id="refreshDevice">Check again</button></div></div><div class="model-card"><h4>Gemma 4 E2B Instruct · LiteRT-LM</h4><p>Approx. 2.58 GB download · Google catalog minimum: 8 GB device memory.</p><p id="gemmaState" class="model-state">Not eligible on this 6 GB tablet.</p><div class="model-actions"><button id="gemmaInfo">Model details</button><button id="installGemma" disabled>Install unavailable</button></div></div><div class="model-card"><h4>Smaller model options</h4><p>We will only enable a download after confirming a model build and runtime that support the tablet’s exact chipset. The published MediaTek NPU examples do not list the Helio G99.</p><p class="model-state">No compatible package verified yet · no download started</p></div><div class="model-actions"><button id="closeModelsBottom">Close</button></div></div></div>
 <div id="settings"><div class="sheet"><h3>Luci connection</h3><p style="color:var(--mut);font-size:12px">Set the portable OFFIC8 Worker URL when it has been deployed. Leave blank for local-only mode.</p><input id="endpoint" placeholder="https://your-portable-worker.workers.dev"><input id="password" type="password" placeholder="OFFIC8 admin password (session only)"><div class="actions"><button id="cancel">Close</button><button id="save">Save</button></div></div></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),log=$('log'),prompt=$('prompt');
-let endpoint=localStorage.getItem('luci.endpoint')||'',token='',recognition=null,recording=false;
+let endpoint=localStorage.getItem('luci.endpoint')||'',token='',recognition=null,recording=false,deviceProfile=null;
 $('endpoint').value=endpoint;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function state(s,kind=''){ $('mood').textContent=s;$('orb').className='orb '+kind }
@@ -53,6 +54,33 @@ async function sendMessage(value){const t=value.trim();if(!t)return;prompt.value
 function say(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();state('Speaking…','speak');const u=new SpeechSynthesisUtterance(t);u.onend=()=>state('Lucida Sans Console · Ready');speechSynthesis.speak(u)}catch{}}
 $('composer').addEventListener('submit',e=>{e.preventDefault();sendMessage(prompt.value)});
 $('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(recording){recognition?.stop();return}if(!SR){add('SYSTEM','Speech recognition is unavailable. Use the keyboard or enable Android speech services.');return}recognition=new SR();recognition.lang=navigator.language||'en-PH';recognition.interimResults=false;recognition.continuous=false;recognition.onstart=()=>{recording=true;$('mic').classList.add('active');state('Listening…','listen')};recognition.onresult=e=>{prompt.value=e.results[0][0].transcript;sendMessage(prompt.value)};recognition.onerror=e=>add('SYSTEM','Microphone: '+e.error);recognition.onend=()=>{recording=false;$('mic').classList.remove('active');state('Lucida Sans Console · Ready')};recognition.start()};
+
+async function checkDevice(){
+ $('deviceSummary').textContent='Reading Android hardware…';
+ $('deviceDetail').textContent='Checking available RAM, chipset and storage';
+ try{
+  const bridge=window.Capacitor?.Plugins?.LuciDeviceProfile;
+  if(!bridge?.getProfile) throw new Error('Native hardware checker is not present in this APK yet.');
+  deviceProfile=await bridge.getProfile();
+  const ram=Number(deviceProfile.totalRamMb||0),free=Number(deviceProfile.availableStorageMb||0);
+  const soc=deviceProfile.socModel||deviceProfile.hardware||'Unknown chipset';
+  $('deviceSummary').textContent=(ram?((ram/1024).toFixed(1)+' GB device RAM · '):'RAM unavailable · ')+soc;
+  $('deviceDetail').textContent='Free app storage estimate: '+(free?Math.round(free/1024)+' GB':'not available')+'. Android '+(deviceProfile.androidVersion||'unknown')+'.';
+  if(ram<8192){$('gemmaState').textContent='Blocked: Google lists 8 GB minimum RAM; this device reports '+(ram/1024).toFixed(1)+' GB.';$('installGemma').disabled=true;$('installGemma').textContent='Not compatible';}
+  else {$('gemmaState').textContent='RAM threshold passed. Runtime/chipset compatibility still needs validation.';$('installGemma').disabled=true;$('installGemma').textContent='Awaiting runtime validation';}
+ }catch(e){
+  $('deviceSummary').textContent='Device check unavailable';
+  $('deviceDetail').textContent=e.message+' Use this as a compatibility warning, not an install approval.';
+  $('gemmaState').textContent='Blocked until device memory and runtime compatibility are verified.';
+  $('installGemma').disabled=true;
+ }
+}
+function openModels(){ $('modelManager').classList.add('open');checkDevice() }
+$('modelBtn').onclick=openModels;
+$('closeModels').onclick=$('closeModelsBottom').onclick=()=>$('modelManager').classList.remove('open');
+$('refreshDevice').onclick=checkDevice;
+$('gemmaInfo').onclick=()=>window.open('https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm','_blank','noopener');
+
 $('settingsBtn').onclick=()=>$('settings').classList.add('open');$('cancel').onclick=()=>$('settings').classList.remove('open');$('save').onclick=()=>{endpoint=$('endpoint').value.trim();localStorage.setItem('luci.endpoint',endpoint);$('settings').classList.remove('open');$('sync').textContent=endpoint?'Worker configured':'Local only'};
 restore();$('sync').textContent=endpoint?'Worker configured':'Not connected';
 })();
