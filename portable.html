@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141a22">
-<title>OFFIC8 Portable</title>
+<title>Luci — Lucida Sans Console</title>
 <style>
 :root{--bg:#0f141b;--panel:#161d27;--card:#1d2632;--line:#2a3646;--fg:#e6edf4;--mut:#93a4b6;--acc:#1f8f8a;--me:#1f8f8a33;--err:#e0806f}
 *{box-sizing:border-box}
@@ -13,7 +13,7 @@ body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system
 button{font:inherit;color:inherit;cursor:pointer}
 /* top bar */
 #top{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
-#brand{font-weight:800;letter-spacing:.06em;font-size:13px;white-space:nowrap}
+#brand{font-weight:800;letter-spacing:.12em;font-size:14px;white-space:nowrap}#brand small{display:block;font-size:9px;letter-spacing:.08em;color:var(--mut);font-weight:500}
 #agents{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
 #agents::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;white-space:nowrap}
@@ -55,7 +55,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,420px) 
 #comp{flex:none;display:flex;gap:6px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #text{flex:1;min-width:0;resize:none;max-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
 #send{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:18px}
-#send:disabled{opacity:.4}
+#send:disabled{opacity:.4}#mic,#voiceToggle{flex:none;height:44px;min-width:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}#mic.listening{background:#8d2f3d;color:#fff;border-color:#c65b6a;box-shadow:0 0 0 4px #c65b6a33}#voiceToggle{height:32px;min-width:0;padding:0 9px;font-size:11px}#voiceToggle.off{opacity:.55}
 /* output screen */
 #out{background:var(--bg)}
 #screen{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column}
@@ -97,7 +97,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,420px) 
 </head>
 <body>
 <header id="top">
- <div id="brand">OFFIC8</div>
+ <div id="brand">LUCI<small>LUCIDA SANS CONSOLE · OFFIC8</small></div><button id="voiceToggle" type="button" aria-pressed="true">VOICE ON</button>
  <nav id="agents" aria-label="Agents"></nav>
 </header>
 <div id="tabs" role="tablist">
@@ -110,7 +110,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,420px) 
   <div id="log" aria-live="polite"></div>
   <form id="comp">
    <textarea id="text" rows="1" maxlength="32000" placeholder="Message…" enterkeyhint="send"></textarea>
-   <button id="send" type="submit" aria-label="Send" disabled>➤</button>
+   <button id="mic" type="button" aria-label="Tap to talk" title="Tap to talk">🎙</button><button id="send" type="submit" aria-label="Send" disabled>➤</button>
   </form>
  </section>
  <section id="out" aria-label="Output screen">
@@ -132,7 +132,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,420px) 
 'use strict';
 const $=id=>document.getElementById(id);
 const log=$('log'),text=$('text'),send=$('send'),screen=$('screen');
-let agents=[],cur=null,msgs=[],pending=false,files=[],shown=null,unseen=0,lastIds=new Set(),videoWait=0,pollT=null;
+let agents=[],cur=null,msgs=[],pending=false,files=[],shown=null,unseen=0,lastIds=new Set(),videoWait=0,pollT=null,voiceEnabled=true,recognition=null,listening=false;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mobile=()=>matchMedia('(max-width:760px)').matches;
@@ -250,6 +250,7 @@ async function submit(e){
   if(id!==cur)return;
   pending=false;
   if(/video generation started|video.*(started|generating)/i.test(d.reply||''))startVideoWait();
+  if(voiceEnabled&&d.reply)speak(d.reply);
   await loadMsgs(false);
   // The reply is saved on the server; if the history didn't include attachments, show them from the response.
   const atts=(Array.isArray(d.attachments)?d.attachments:[]).filter(x=>x&&typeof x.url==='string');
@@ -325,6 +326,35 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>view(b.datase
 // ---------- composer ----------
 function grow(){text.style.height='auto';text.style.height=Math.min(text.scrollHeight,140)+'px';send.disabled=!text.value.trim()||pending}
 text.addEventListener('input',grow);
+
+// Tap-to-talk: browser/Android speech service when available. No wake-word
+// listener or background microphone access is started.
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function speak(value){
+ if(!voiceEnabled||!('speechSynthesis'in window))return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(value).slice(0,5000));u.rate=1.02;u.pitch=1;speechSynthesis.speak(u)}catch{}
+}
+function stopListening(){
+ if(recognition){try{recognition.stop()}catch{}}
+ listening=false;$('mic').classList.remove('listening');$('mic').textContent='🎙';$('mic').setAttribute('aria-label','Tap to talk');
+}
+$('mic').addEventListener('click',()=>{
+ if(listening){stopListening();return}
+ if(!SpeechRecognition){sys('Speech recognition is not available in this browser. Try Chrome on Android or use text chat.',true);return}
+ try{
+  recognition=new SpeechRecognition();recognition.lang=navigator.language||'en-PH';recognition.interimResults=true;recognition.continuous=false;
+  recognition.onstart=()=>{listening=true;$('mic').classList.add('listening');$('mic').textContent='■';$('mic').setAttribute('aria-label','Stop listening')};
+  recognition.onresult=e=>{let value='';for(let i=e.resultIndex;i<e.results.length;i++)value+=e.results[i][0].transcript;if(value){text.value=value;grow();if(e.results[e.results.length-1].isFinal){stopListening();submit()}}};
+  recognition.onerror=e=>{stopListening();sys('Microphone: '+(e.error||'speech recognition error'),true)};
+  recognition.onend=()=>{if(listening)stopListening()};
+  recognition.start();
+ }catch(e){stopListening();sys('Could not start microphone: '+e.message,true)}
+});
+$('voiceToggle').addEventListener('click',()=>{
+ voiceEnabled=!voiceEnabled;$('voiceToggle').textContent=voiceEnabled?'VOICE ON':'VOICE OFF';$('voiceToggle').classList.toggle('off',!voiceEnabled);$('voiceToggle').setAttribute('aria-pressed',String(voiceEnabled));
+ if(!voiceEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();
+});
+
 text.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!mobile()){e.preventDefault();submit()}});
 $('comp').addEventListener('submit',submit);
 $('refresh').onclick=()=>{loadFiles();loadMsgs(false)};
