@@ -53,6 +53,10 @@ if (SECRETARY) {
   for (const f of readdirSync("native")) if (f.endsWith(".java")) copyFileSync("native/" + f, pkgDir + "/" + f);
   console.log("Native calls and alarms added:", readdirSync("native").join(", "));
 }
+if (LUCI) {
+  copyFileSync("luci/native/LuciDeviceProfilePlugin.java", pkgDir + "/LuciDeviceProfilePlugin.java");
+  console.log("Luci native device profile plugin added");
+}
 writeFileSync(pkgDir + "/MainActivity.java", `package ${appId};
 
 import android.content.Intent;
