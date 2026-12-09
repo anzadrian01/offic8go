@@ -45,6 +45,7 @@ jobs:
           cp luci/capacitor.config.json capacitor.config.json
           mkdir -p www
           cp -r luci/www/. www/
+          cp ../assets/luci-hybrid.css www/luci-hybrid.css
       - name: Bundle the default theme (videos, voice clips, buttons)
         if: matrix.app == 'secretary'
         run: |
